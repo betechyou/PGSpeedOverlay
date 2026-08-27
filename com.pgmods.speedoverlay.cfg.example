@@ -1,0 +1,68 @@
+## Settings file was created by plugin PG Speed Overlay v0.3.0
+## Plugin GUID: com.pgmods.speedoverlay
+
+[Overlay]
+
+## Largura total do overlay em pixels.
+## Total overlay width in pixels.
+# Setting type: Single
+# Default value: 235
+Width = 235
+
+## Altura total do overlay em pixels.
+## Total overlay height in pixels.
+# Setting type: Single
+# Default value: 96
+Height = 96
+
+## Tamanho da fonte de PEAK, LAST e TRIP. O texto SPEED permanece fixo em 18.
+## Font size for PEAK, LAST and TRIP. The SPEED text remains fixed at 18.
+# Setting type: Int32
+# Default value: 11
+SmallFontSize = 11
+
+## Opacidade do fundo entre 0.0 e 1.0. Ex.: 0.90 = 90%.
+## Background opacity between 0.0 and 1.0. E.g.: 0.90 = 90%.
+# Setting type: Single
+# Default value: 0.9
+BackgroundOpacity = 1
+
+## Posicao horizontal do overlay em pixels a partir da esquerda.
+## Horizontal position of the overlay in pixels from the left.
+# Setting type: Single
+# Default value: 18
+X = 870
+
+## Posicao vertical do overlay em pixels a partir do topo.
+## Vertical position of the overlay in pixels from the top.
+# Setting type: Single
+# Default value: 70
+Y = 689
+
+[Speed]
+
+## Quantidade de atualizacoes do valor SPEED por segundo.
+## Number of SPEED value updates per second.
+# Setting type: Single
+# Default value: 3
+DisplayHz = 3
+
+## Suavizacao do SPEED. 1.0 = resposta imediata; valores menores = mais suave.
+## SPEED smoothing. 1.0 = immediate response; lower values = smoother.
+# Setting type: Single
+# Default value: 0.75
+Smoothing = 1
+
+[Trip]
+
+## Tempo em segundos parado antes do TRIP atual ser salvo como LAST.
+## Time in seconds stopped before the current TRIP is saved as LAST.
+# Setting type: Single
+# Default value: 0.4
+StopConfirmTime = 0.4
+
+## Velocidade minima em m/s considerada movimento.
+## Minimum speed in m/s considered as movement.
+# Setting type: Single
+# Default value: 0.03
+StopThreshold = 0.03
