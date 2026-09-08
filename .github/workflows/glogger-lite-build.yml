@@ -1,0 +1,79 @@
+name: Build Glogger Lite v0.12.18
+
+on:
+  push:
+    branches:
+      - tmp-glogger-lite-build-20260908
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout builder branch
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream Glogger v0.12.18
+        uses: actions/checkout@v4
+        with:
+          repository: crisp-oddio/glogger-oddio
+          ref: v0.12.18
+          path: glogger
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: glogger/package-lock.json
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Apply Glogger Lite optimizations
+        shell: pwsh
+        run: python glogger-lite/optimize_glogger.py glogger
+
+      - name: Install frontend dependencies
+        working-directory: glogger
+        shell: pwsh
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: glogger
+        shell: pwsh
+        run: npm run build
+
+      - name: Cargo check
+        working-directory: glogger
+        shell: pwsh
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Rust unit tests
+        working-directory: glogger
+        shell: pwsh
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build Windows installer
+        working-directory: glogger
+        shell: pwsh
+        run: npm run tauri:build
+
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          $installers = Get-ChildItem -Path glogger/src-tauri/target/release/bundle -Recurse -File | Where-Object { $_.Extension -in '.exe','.msi' }
+          if (-not $installers) { throw 'No Windows installer produced by Tauri.' }
+          foreach ($f in $installers) { Copy-Item $f.FullName -Destination release/$($f.Name) -Force }
+          Compress-Archive -Path glogger/* -DestinationPath release/Glogger-Lite-v0.12.18-source.zip -Force
+          Get-ChildItem release | Format-Table Name,Length
+
+      - name: Upload validated release
+        uses: actions/upload-artifact@v4
+        with:
+          name: Glogger-Lite-v0.12.18-Windows
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7
